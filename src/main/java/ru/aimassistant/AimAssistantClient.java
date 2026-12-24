@@ -3,7 +3,8 @@ package ru.aimassistant;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybind.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,10 +19,10 @@ public final class AimAssistantClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.aim_assistant.menu",
                 InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_RIGHT_SHIFT,
+                InputConstants.KEY_RSHIFT,
                 KeyMapping.Category.MISC
         ));
 
@@ -60,7 +61,11 @@ public final class AimAssistantClient implements ClientModInitializer {
 
             if (client.player.getAttackStrengthScale(0.0F) >= 1.0F) {
                 client.gameMode.attack(client.player, target);
-                client.player.swing(InteractionHand.MAIN_HAND);
+                client.player.swing(
+        InteractionHand.MAIN_HAND,
+        SwingAnimation.DEFAULT,
+        true
+);
                 tickDelay = 2;
             }
         });
