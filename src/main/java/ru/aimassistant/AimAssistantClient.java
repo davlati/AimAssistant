@@ -3,7 +3,7 @@ package ru.aimassistant;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybind.v1.KeyBindingHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +18,7 @@ public final class AimAssistantClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.aim_assistant.menu",
                 InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_RIGHT_SHIFT,
