@@ -1,41 +1,39 @@
 package ru.aimassistant;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 
 public final class AimAssistantClient implements ClientModInitializer {
-    private static KeyBinding menuKey;
+    private static KeyMapping menuKey;
     private static boolean enabled = false;
     private static boolean critsOnly = false;
     private static int tickDelay = 0;
 
     @Override
     public void onInitializeClient() {
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.aim_assistant.menu",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.aim_assistant"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_RIGHT_SHIFT,
+                KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.wasPressed()) {
-                if (client.currentScreen == null) {
-                    client.setScreen(new AimAssistantScreen());
+            while (menuKey.consumeClick()) {
+                if (client.gui.screen() == null) {
+                    client.gui.setScreen(new AimAssistantScreen());
                 }
             }
 
-            if (!enabled || client.player == null || client.world == null
-                    || client.interactionManager == null || client.currentScreen != null) {
+            if (!enabled || client.player == null || client.level == null
+                    || client.gameMode == null || client.gui.screen() != null) {
                 return;
             }
 
@@ -44,31 +42,43 @@ public final class AimAssistantClient implements ClientModInitializer {
                 return;
             }
 
-            Entity target = client.targetedEntity;
-            if (!(target instanceof LivingEntity living) || !living.isAlive()) return;
-            if (!(target instanceof PlayerEntity) && !living.isMobOrPlayer()) return;
-            if (!client.player.canSee(target)) return;
-            if (client.player.squaredDistanceTo(target) > 16.0) return;
-
-            // Optional critical-only mode: only attack while falling and not on the ground.
-            if (critsOnly && (client.player.isOnGround()
-                    || client.player.getVelocity().y >= 0.0
-                    || client.player.isClimbing()
-                    || client.player.isTouchingWater()
-                    || client.player.hasVehicle())) {
+            if (!(client.crosshairPickEntity instanceof LivingEntity target)
+                    || !target.isAlive()) {
                 return;
             }
 
-            if (client.player.getAttackCooldownProgress(0.0F) >= 1.0F) {
-                client.interactionManager.attackEntity(client.player, target);
-                client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+            if (!client.player.hasLineOfSight(target)) return;
+            if (client.player.distanceToSqr(target) > 16.0) return;
+
+            if (critsOnly && (client.player.onGround()
+                    || client.player.getDeltaMovement().y >= 0.0
+                    || client.player.onClimbable()
+                    || client.player.isInWater()
+                    || client.player.isPassenger())) {
+                return;
+            }
+
+            if (client.player.getAttackStrengthScale(0.0F) >= 1.0F) {
+                client.gameMode.attack(client.player, target);
+                client.player.swing(InteractionHand.MAIN_HAND);
                 tickDelay = 2;
             }
         });
     }
 
-    static boolean isEnabled() { return enabled; }
-    static void setEnabled(boolean value) { enabled = value; }
-    static boolean isCritsOnly() { return critsOnly; }
-    static void setCritsOnly(boolean value) { critsOnly = value; }
+    public static boolean isEnabled() {
+        return enabled;
+    }
+
+    public static void setEnabled(boolean value) {
+        enabled = value;
+    }
+
+    public static boolean isCritsOnly() {
+        return critsOnly;
+    }
+
+    public static void setCritsOnly(boolean value) {
+        critsOnly = value;
+    }
 }
