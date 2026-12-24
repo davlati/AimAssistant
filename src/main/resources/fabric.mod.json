@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "aim_assistant",
+  "version": "${version}",
+  "name": "Aim Assistant",
+  "description": "Client-side aim assistant with a Right Shift settings screen.",
+  "authors": ["Aim Assistant"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.aimassistant.AimAssistantClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
